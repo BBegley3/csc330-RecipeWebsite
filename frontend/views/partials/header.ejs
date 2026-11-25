@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <header>
+    <a href="/">Home</a>
+    <nav aria-label="Main navigation">
+      <a href="/create">Create</a>
+      <a href="/recipes">Recipes</a>
+      <a href="/my-recipes">My Recipes</a>
+      <a href="/saved-recipes">Saved</a>
+    </nav>
+    <button id="login" disabled>Log in</button>
+    <span id="account"></span>
+  </header>
+  <p id="auth-status" role="status">Loading sign-in…</p>

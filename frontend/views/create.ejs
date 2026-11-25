@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+<main>
+  <h1 id="heading"><%= title %></h1>
+  <p id="status" role="status" aria-live="polite"></p>
+    <form id="recipe-form">
+      <label>Title <input name="title"></label>
+      <label>Description <textarea name="descript" rows="3"></textarea></label>
+      <div class="row">
+        <label>Recipe image URL <input name="img" inputmode="url" placeholder="https://… or /public/…"></label>
+        <label>Visibility
+          <select name="visibility">
+            <option value="private">Private (draft)</option>
+            <option value="public">Public</option>
+          </select>
+        </label>
+      </div>
+      <h2>Sections</h2>
+      <div id="sections"></div>
+      <button type="button" id="add-section">+ Add Section</button>
+      <h2>Ingredients</h2>
+      <div id="ingredients"></div>
+      <button type="button" id="add-ingredient">+ Add Ingredient</button>
+      <h2>Credits / Acknowledgements</h2>
+      <label>Credits <textarea name="credits" rows="2"></textarea></label>
+      <p>All recipe fields are optional. Choose Private or Public to control who can see your recipe.</p>
+      <button id="save" type="submit" disabled>Save draft</button>
+    </form>
+</main>
+<script type="module" src="/js/create.js"></script>
+<%- include('partials/footer') %>

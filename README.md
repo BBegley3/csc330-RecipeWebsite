@@ -19,13 +19,22 @@ https://www.docker.com/products/docker-desktop/
 docker compose up --build -d
 
 ## Navigate to one of the following URLs to test
+http://localhost:8080/ — plain-text public recipe list and Clerk login
+http://localhost:8080/create — create a recipe
+http://localhost:8080/my-recipes — reopen your saved drafts or published recipes
+http://localhost:8080/saved-recipes — your saved recipe list
+
 http://localhost:8080/api/health 
 http://localhost:8080/api/recipes
 http://localhost:8080/api/recipes/1
 
 ## For troubleshooting and checking on containers:
 docker ps
-docker compose logs -f backend db nginx
+docker compose logs -f frontend backend db nginx
 
 ## To shut down use the following command
 docker compose down
+
+## To Update Database with New Seed Data
+docker compose down -v
+docker compose up --build -d

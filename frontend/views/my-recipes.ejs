@@ -1,0 +1,11 @@
+<%- include('partials/header') %>
+<main>
+  <h1>My Recipes</h1>
+  <p>Your private drafts and published recipes. Select a title to view it, or Edit to make changes.</p>
+  <p><a href="/create">Create a recipe</a></p>
+  <p id="status" role="status" aria-live="polite">Log in to see your recipes.</p>
+  <ul id="recipe-list"></ul>
+  <button id="load-more" type="button" hidden>Load more</button>
+</main>
+<script type="module" src="/js/my-recipes.js"></script>
+<%- include('partials/footer') %>
