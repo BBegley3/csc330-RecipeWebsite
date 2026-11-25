@@ -1,7 +1,6 @@
 // server.js
 const express = require('express');
 const pool = require('./db');
-const path = require('path');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -13,11 +12,36 @@ const { clerkMiddleware, getAuth, clerkClient } = require('@clerk/express');
 const isId = (value) =>
   Number.isInteger(value) && value > 0 && value <= 2147483647;
 
-const isText = (value) =>
-  typeof value === 'string' && value.trim().length > 0;
-
 const isOptionalText = (value) =>
   value == null || typeof value === 'string';  
+
+function isObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isValidIngredient(ingredient) {
+  if (!isObject(ingredient)) return false;
+  return isOptionalText(ingredient.ingredient) &&
+    isOptionalText(ingredient.amount) && isOptionalText(ingredient.metric);
+}
+
+function isValidStep(step) {
+  if (!isObject(step)) return false;
+  return isOptionalText(step.instruction) && isOptionalText(step.img);
+}
+
+function isValidSection(section) {
+  if (!isObject(section) || !isOptionalText(section.title)) return false;
+  if (!Array.isArray(section.ingredients) || !Array.isArray(section.steps)) return false;
+
+  for (const ingredient of section.ingredients) {
+    if (!isValidIngredient(ingredient)) return false;
+  }
+  for (const step of section.steps) {
+    if (!isValidStep(step)) return false;
+  }
+  return true;
+}
 
 function handleDatabaseError(err, res, next) {
   if (err.code === '23503') {
@@ -129,16 +153,35 @@ app.get('/api/health', async (req, res) => {
 
 
 // ------------------------------------------------------------
-// GET /api/recipes?sort_by=save_count&order=DESC&search=cookies&tags=BAKING&tags=COOKING
+// GET /api/recipes?sort_by=save_count&order=DESC&search=cookies&tags=BAKING&tags=COOKING&page=1&perpage=10
 // List every recipe, this will be used for the main page. Which will be a feed of recipes the user scrolls through
 // ------------------------------------------------------------
 app.get('/api/recipes', async (req, res, next) => {
+  const perpage = Number(req.query.perpage ?? 10);
+  const page = Number(req.query.page ?? 1);
+  const offset = (page - 1) * perpage;
+
+  if (
+    (req.query.perpage !== undefined && typeof req.query.perpage !== 'string') ||
+    (req.query.page !== undefined && typeof req.query.page !== 'string') ||
+    !Number.isInteger(perpage) || perpage < 1 || perpage > 50 ||
+    !Number.isSafeInteger(page) || page < 1 ||
+    !Number.isSafeInteger(offset)
+  ) {
+    return res.status(400).json({
+      error: 'perpage must be an integer between 1 and 50, and page must be a positive integer within the supported range'
+    });
+  }
+
   const sortBy = req.query.sort_by === 'createdAt'? 'r.createdAt':'save_count';
   const rawTags = req.query.tags;
 
-  const tags = rawTags === undefined
-    ? []
-    : Array.isArray(rawTags) ? rawTags : [rawTags];
+  let tags = [];
+  if (Array.isArray(rawTags)) {
+    tags = rawTags;
+  } else if (rawTags !== undefined) {
+    tags = [rawTags];
+  }
 
   if (!tags.every(tag => typeof tag === 'string' && tag.trim() !== '')) {
     return res.status(400).json({
@@ -177,7 +220,8 @@ app.get('/api/recipes', async (req, res, next) => {
         )
       )
       ORDER BY ${sortBy} ${sortOrder}, r.id ${sortOrder}
-    `,[search_text,searchTags]);
+      LIMIT $3 OFFSET $4
+    `,[search_text,searchTags,perpage,offset]);
 
     res.json(result.rows);
   } catch (err) {
@@ -295,12 +339,31 @@ app.get('/api/recipes/:id', async (req, res, next) => {
 // Get /api/saved_recipes?sort_by=save_count&order=DESC&search=cookies&tags=BAKING&tags=COOKING
 // ------------------------------------------------------------
 app.get('/api/saved-recipes',requireUser, async (req, res, next) => {
+  const perpage = Number(req.query.perpage ?? 10);
+  const page = Number(req.query.page ?? 1);
+  const offset = (page - 1) * perpage;
+
+  if (
+    (req.query.perpage !== undefined && typeof req.query.perpage !== 'string') ||
+    (req.query.page !== undefined && typeof req.query.page !== 'string') ||
+    !Number.isInteger(perpage) || perpage < 1 || perpage > 50 ||
+    !Number.isSafeInteger(page) || page < 1 ||
+    !Number.isSafeInteger(offset)
+  ) {
+    return res.status(400).json({
+      error: 'perpage must be an integer between 1 and 50, and page must be a positive integer within the supported range'
+    });
+  }
+
   const userId = req.user.id;
   const sortBy = req.query.sort_by === 'createdAt'? 'r.createdAt':'save_count';
   const rawTags = req.query.tags;
-  const tags = rawTags === undefined
-    ? []
-    : Array.isArray(rawTags) ? rawTags : [rawTags];
+  let tags = [];
+  if (Array.isArray(rawTags)) {
+    tags = rawTags;
+  } else if (rawTags !== undefined) {
+    tags = [rawTags];
+  }
 
   if (!tags.every(tag => typeof tag === 'string' && tag.trim() !== '')) {
     return res.status(400).json({
@@ -350,7 +413,8 @@ app.get('/api/saved-recipes',requireUser, async (req, res, next) => {
             AND saved.userId = $1
         )
       ORDER BY ${sortBy} ${sortOrder}, r.id ${sortOrder}
-    `, [userId, search_text, searchTags]);
+      LIMIT $4 OFFSET $5
+    `, [userId, search_text, searchTags, perpage, offset]);
 
     res.json(result.rows);
   } catch (err) {
@@ -362,13 +426,32 @@ app.get('/api/saved-recipes',requireUser, async (req, res, next) => {
 // Get /api/my-recipes?sort_by=save_count&order=DESC&search=cookies&tags=BAKING&tags=COOKING
 // -------------------------
 app.get('/api/my-recipes', requireUser, async (req, res, next) => {
+  const perpage = Number(req.query.perpage ?? 10);
+  const page = Number(req.query.page ?? 1);
+  const offset = (page - 1) * perpage;
+
+  if (
+    (req.query.perpage !== undefined && typeof req.query.perpage !== 'string') ||
+    (req.query.page !== undefined && typeof req.query.page !== 'string') ||
+    !Number.isInteger(perpage) || perpage < 1 || perpage > 50 ||
+    !Number.isSafeInteger(page) || page < 1 ||
+    !Number.isSafeInteger(offset)
+  ) {
+    return res.status(400).json({
+      error: 'perpage must be an integer between 1 and 50, and page must be a positive integer within the supported range'
+    });
+  }
+
   const sortBy = req.query.sort_by === 'createdAt'? 'r.createdAt':'save_count';
   const sortOrder = req.query.order === 'ASC'? 'ASC':'DESC';
 
   const rawTags = req.query.tags;
-  const tags = rawTags === undefined
-    ? []
-    : Array.isArray(rawTags) ? rawTags : [rawTags];
+  let tags = [];
+  if (Array.isArray(rawTags)) {
+    tags = rawTags;
+  } else if (rawTags !== undefined) {
+    tags = [rawTags];
+  }
 
   if (!tags.every(tag => typeof tag === 'string' && tag.trim() !== '')) {
     return res.status(400).json({
@@ -428,7 +511,8 @@ app.get('/api/my-recipes', requireUser, async (req, res, next) => {
         )
       )
       ORDER BY ${sortBy} ${sortOrder}, id ${sortOrder}
-    `, [req.user.id,search_text,searchTags]);
+      LIMIT $4 OFFSET $5
+    `, [req.user.id,search_text,searchTags,perpage,offset]);
 
     res.json(result.rows);
   } catch (err) {
@@ -499,16 +583,13 @@ app.post('/api/recipes', requireUser, async (req, res, next) => {
   if (!Array.isArray(sections)) {
     errors.push('sections must be an array');
   } else {
-    sections.forEach((section, index) => {
+    for (let index = 0; index < sections.length; index++) {
+      const section = sections[index];
       const label = `Section ${index + 1}`;
 
-      if (
-        !section ||
-        typeof section !== 'object' ||
-        Array.isArray(section)
-      ) {
+      if (!isObject(section)) {
         errors.push(`${label} must be an object`);
-        return;
+        continue;
       }
 
       if (!isOptionalText(section.title)) {
@@ -517,53 +598,22 @@ app.post('/api/recipes', requireUser, async (req, res, next) => {
 
       if (
         !Array.isArray(section.ingredients) ||
-        !section.ingredients.every((ingredient) =>
-          ingredient !== null &&
-          typeof ingredient === 'object' &&
-          !Array.isArray(ingredient) &&
-          isOptionalText(ingredient.ingredient) &&
-          isOptionalText(ingredient.amount) &&
-          isOptionalText(ingredient.metric)
-        )
+        !section.ingredients.every(isValidIngredient)
       ) {
         errors.push(`${label}: ingredients must contain valid ingredient objects`);
       }
 
       if (
         !Array.isArray(section.steps) ||
-        !section.steps.every((step) =>
-          step !== null &&
-          typeof step === 'object' &&
-          !Array.isArray(step) &&
-          isOptionalText(step.instruction) &&
-          isOptionalText(step.img)
-        )
+        !section.steps.every(isValidStep)
       ) {
         errors.push(`${label}: steps must contain valid step objects`);
       }
-    });
+    }
   }
 
   if (errors.length > 0) {
     return res.status(400).json({ errors });
-  }
-
-  if (!isPrivate) {
-  const complete =
-    isText(title) &&
-    sections.length > 0 &&
-    sections.some(section => section.ingredients.length > 0) &&
-    sections.some(section => section.steps.length > 0) &&
-    sections.every(section =>
-      section.ingredients.every(item => isText(item.ingredient)) &&
-      section.steps.every(step => isText(step.instruction))
-    );
-
-  if (!complete) {
-    return res.status(400).json({
-      error: 'Publishing requires a title, ingredients, and instructions'
-    });
-  }
   }
 
   let client;
@@ -713,11 +763,6 @@ app.put('/api/recipes/:id', requireUser, async (req, res, next) => {
     });
   }
 
-  const isObject = value =>
-    value !== null &&
-    typeof value === 'object' &&
-    !Array.isArray(value);
-
   if (!isObject(req.body)) {
     return res.status(400).json({
       error: 'Send the complete draft as a JSON object'
@@ -735,31 +780,21 @@ app.put('/api/recipes/:id', requireUser, async (req, res, next) => {
   } = req.body;
 
   if (typeof isPrivate !== 'boolean') {
-  return res.status(400).json({
-    error: 'isPrivate must be true or false'
-  });
+    return res.status(400).json({
+      error: 'isPrivate must be true or false'
+    });
   }
 
   // Empty text is allowed. Incorrect data types are not.
-  const validSections =
-    Array.isArray(sections) &&
-    sections.every(section =>
-      isObject(section) &&
-      isOptionalText(section.title) &&
-      Array.isArray(section.ingredients) &&
-      section.ingredients.every(ingredient =>
-        isObject(ingredient) &&
-        isOptionalText(ingredient.ingredient) &&
-        isOptionalText(ingredient.amount) &&
-        isOptionalText(ingredient.metric)
-      ) &&
-      Array.isArray(section.steps) &&
-      section.steps.every(step =>
-        isObject(step) &&
-        isOptionalText(step.instruction) &&
-        isOptionalText(step.img)
-      )
-    );
+  let validSections = Array.isArray(sections);
+  if (validSections) {
+    for (const section of sections) {
+      if (!isValidSection(section)) {
+        validSections = false;
+        break;
+      }
+    }
+  }
 
   if (
     ![title, descript, credits, img].every(isOptionalText) ||
@@ -771,24 +806,6 @@ app.put('/api/recipes/:id', requireUser, async (req, res, next) => {
       error: 'Invalid draft format: check text fields, tag IDs, and section arrays'
     });
   }
-
-  if (isPrivate === false) {
-  const complete =
-    isText(title) &&
-    sections.length > 0 &&
-    sections.some(section => section.ingredients.length > 0) &&
-    sections.some(section => section.steps.length > 0) &&
-    sections.every(section =>
-      section.ingredients.every(item => isText(item.ingredient)) &&
-      section.steps.every(step => isText(step.instruction))
-    );
-
-  if (!complete) {
-    return res.status(400).json({
-      error: 'Publishing requires a title, ingredients, and instructions'
-    });
-  }
- }
 
   let client;
 
@@ -806,7 +823,8 @@ app.put('/api/recipes/:id', requireUser, async (req, res, next) => {
           isPrivate = $5
       WHERE id = $6
         AND userId = $7
-      RETURNING id, title, isPrivate AS "isPrivate"
+      RETURNING id, userId AS "userId", title, descript, credits,
+                isPrivate AS "isPrivate", img
     `, [
       title,
       descript,
@@ -884,10 +902,7 @@ app.put('/api/recipes/:id', requireUser, async (req, res, next) => {
 
     await client.query('COMMIT');
 
-    res.json({
-      message: isPrivate ? 'Recipe saved privately' : 'Recipe published',
-      recipe: result.rows[0]
-    });
+    res.json(result.rows[0]);
   } catch (err) {
     if (client) {
       try {
@@ -1105,12 +1120,6 @@ app.delete('/api/users/me', requireUser, async (req, res, next) => {
     next(err);
   }
 });
-
-// Serve images
-app.use(
-  '/public',
-  express.static(path.join(__dirname, 'public'))
-);
 
 // ------------------------------------------------------------
 // 404 â€” no route matched any request above this line.
