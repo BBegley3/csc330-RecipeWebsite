@@ -3,3 +3,9 @@ node_modules/
 .env.*
 !.env.example
 npm-debug.log*
+/db/user_perms.sql
+deploy*
+/backend/.gcloudignore
+/frontend/.gcloudignore
+cloudrun.env.yaml
+update-deployment.sh

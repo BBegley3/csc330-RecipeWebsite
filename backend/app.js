@@ -87,7 +87,19 @@ const recipeSummary = `
 `;
 
 app.use(express.json());
-app.use(clerkMiddleware());
+
+const authorizedParties = process.env.CLERK_AUTHORIZED_PARTIES;
+
+if (!authorizedParties) {
+  throw new Error('CLERK_AUTHORIZED_PARTIES is required');
+}
+
+app.use(clerkMiddleware({
+  authorizedParties: authorizedParties
+    .split(',')
+    .map(origin => origin.trim())
+    .filter(Boolean)
+}));
 
 async function loadUser(req, res, next) {
   try {

@@ -9,7 +9,6 @@ let loading = false;
 let listVersion = 0;
 
 function resetList() {
-  // Ignore any response that belongs to the previous account or filters.
   listVersion++;
   page = 1;
   loading = false;
