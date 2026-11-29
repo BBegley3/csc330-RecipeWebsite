@@ -37,15 +37,30 @@ async function loadMoreRecipes() {
   try {
     const recipes = await api(`/api/recipes?${query}`);
     if (version !== listVersion) return;
-    for (const recipe of recipes) {
-      const li = document.createElement('li');
-      const title = recipe.title?.trim() || 'Untitled recipe';
-      const link = document.createElement('a');
-      link.textContent = title;
-      link.href = `/recipes/${recipe.id}`;
-      li.append(link);
-      recipeList.append(li);
-    }
+    
+for (const recipe of recipes) {
+
+  // Create recipe card
+  const li = document.createElement('li');
+  li.className = 'recipe-card';
+
+  // Recipe title
+  const title = document.createElement('h3');
+  title.textContent = recipe.title?.trim() || 'Untitled Recipe';
+
+  // View Recipe link
+  const link = document.createElement('a');
+  link.textContent = 'View Recipe';
+  link.href = `/recipes/${recipe.id}`;
+  link.className = 'view-recipe-btn';
+
+  // Add content to card
+  li.append(title, link);
+
+  // Add card to homepage
+  recipeList.append(li);
+}
+
 
     page++;
     loadMoreButton.hidden = recipes.length < perpage;

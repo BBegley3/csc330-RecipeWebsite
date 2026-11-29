@@ -1,9 +1,121 @@
+
 <%- include('partials/header') %>
+
+<link rel="stylesheet" href="/css/home.css">
+
+
 <main>
-  <h1 id="heading"><%= title %></h1>
-  <p id="status" role="status" aria-live="polite"></p>
-  <ul id="recipe-list"></ul>
-  <button id="load-more" type="button" hidden>Load more</button>
+
+    <!-- Welcome Section -->
+    <section class="welcome-section">
+        <h1>Welcome to RecipeHub!</h1>
+
+        <p>
+            Discover delicious recipes, explore new meals,
+            and share your favorite dishes!
+        </p>
+
+        <p>
+            Find easy and affordable recipes
+            for any occasion.
+        </p>
+    </section>
+
+    <!-- Recipe Heading -->
+
+<!-- Search Recipes -->
+<section class="search-section">
+
+    <h2>Find Your Next Favorite Recipe</h2>
+
+    <p>
+        Search for delicious recipes by name.
+    </p>
+
+    <form id="search-form" action="/recipes" method="GET">
+
+        <input
+            type="search"
+            id="search-input"
+            name="search"
+            placeholder="Search recipes... e.g. tacos, pasta"
+            aria-label="Search recipes"
+        >
+
+        <button type="submit" id="search-button">
+            Search Recipes
+        </button>
+
+    </form>
+
+</section>
+
+
+    <h1 id="heading"><%= title %></h1>
+    <p id="status" role="status" aria-live="polite"></p>
+
+    <!-- Sample Recipes -->
+    <section class="sample-recipes">
+        <h2>Popular Recipes</h2>
+
+        <div class="sample-recipe-grid">
+
+            <!-- Beef Tacos -->
+            <article class="sample-card">
+                <img src="/images/BeefTaco.jpg"
+                     alt="Beef Tacos">
+
+                <h3>Beef Tacos</h3>
+                <p>25 minutes · Easy</p>
+
+                <a href="/beef-tacos.html"
+                   class="view-recipe-btn">
+                    View Recipe
+                </a>
+            </article>
+
+            <!-- Grilled Cheese -->
+            <article class="sample-card">
+                <img src="/images/GrilledCheese.jpg"
+                     alt="Grilled Cheese">
+
+                <h3>Grilled Cheese</h3>
+                <p>10 minutes · Easy</p>
+
+                <a href="/grilled-cheese.html"
+                   class="view-recipe-btn">
+                    View Recipe
+                </a>
+            </article>
+
+            <!-- Egg Sandwich -->
+            <article class="sample-card">
+                <img src="/images/EggSandwhich.jpg"
+                     alt="Egg Sandwich">
+
+                <h3>Egg Sandwich</h3>
+                <p>10 minutes · Easy</p>
+
+                <a href="/egg-sandwich.html"
+                   class="view-recipe-btn">
+                    View Recipe
+                </a>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- Database Recipes -->
+    <ul id="recipe-list"></ul>
+
+    <button id="load-more"
+            type="button"
+            hidden>
+        Load more
+    </button>
+
 </main>
+
 <script type="module" src="/js/index.js"></script>
+
 <%- include('partials/footer') %>

@@ -1,0 +1,149 @@
+
+/* Professional dark recipe layout */
+.dark-recipe-page {
+    background-color: #121715;
+    color: #f5f5f5;
+}
+
+/* Main content width */
+.dark-recipe-page .recipe-page {
+    max-width: 1050px;
+    margin: 40px auto;
+}
+
+/* Two-column layout */
+.recipe-content-grid {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 35px;
+    align-items: start;
+    margin-top: 35px;
+}
+
+/* Ingredients sidebar */
+.recipe-content-grid .ingredients-box {
+    background: #222b25;
+    border: 1px solid #38453b;
+    border-radius: 14px;
+    padding: 25px;
+    margin: 0;
+}
+
+/* Cooking instructions */
+.recipe-content-grid .instructions-box {
+    padding: 5px 0;
+    margin: 0;
+}
+
+/* Section titles */
+.recipe-content-grid h2 {
+    font-size: 24px;
+    color: #88d69d;
+    margin-bottom: 22px;
+}
+
+/* More polished ingredient rows */
+.recipe-content-grid .ingredient-list li {
+    padding: 14px 0;
+    border-bottom: 1px solid #39453d;
+}
+
+/* Improve instruction spacing */
+.recipe-content-grid .cooking-steps li {
+    margin-bottom: 25px;
+    padding-bottom: 25px;
+}
+
+/* Recipe photo */
+.dark-recipe-page .recipe-photo {
+    width: 100%;
+    max-width: 620px;
+    height: 320px;
+    object-fit: cover;
+    border-radius: 16px;
+}
+
+/* Better recipe info cards */
+.recipe-info div {
+    background: #222b25;
+    border: 1px solid #38453b;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+/* Responsive layout */
+@media (max-width: 750px) {
+    .recipe-content-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .dark-recipe-page .recipe-page {
+        margin: 20px auto;
+    }
+
+    .dark-recipe-page .recipe-photo {
+        height: 220px;
+    }
+}
+
+/* Burgundy Theme for Recipe Details */
+
+body.dark-recipe-page {
+    background-color: #121316;
+    color: #F5F2F3;
+}
+
+/* Navigation header */
+.dark-recipe-page .recipe-header {
+    background-color: #211B20;
+    border: 1px solid #3D3038;
+}
+
+.dark-recipe-page .recipe-header h1 {
+    color: #FFFFFF;
+}
+
+/* Recipe information cards */
+.dark-recipe-page .recipe-info div {
+    background-color: #211B20;
+    border: 1px solid #3D3038;
+}
+
+/* Ingredients panel */
+.dark-recipe-page .ingredients-box {
+    background-color: #211B20;
+    border: 1px solid #45313B;
+}
+
+/* Section headings */
+.dark-recipe-page h2 {
+    color: #E7A4AF;
+}
+
+/* Ingredient checklist */
+.dark-recipe-page .ingredient-list input {
+    accent-color: #B85B6A;
+}
+
+/* Numbered cooking steps */
+.dark-recipe-page .cooking-steps li::before {
+    background-color: #B85B6A;
+    color: white;
+}
+
+/* Dividers */
+.dark-recipe-page .cooking-steps li,
+.dark-recipe-page .ingredient-list li {
+    border-bottom-color: #45313B;
+}
+
+/* Back button */
+.dark-recipe-page .back-button {
+    background-color: #B85B6A;
+    color: white;
+}
+
+.dark-recipe-page .back-button:hover {
+    background-color: #984656;
+}
