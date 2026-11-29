@@ -5,7 +5,8 @@
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon app.js"
+    "dev": "nodemon app.js",
+    "test:e2e": "playwright test"
   },
   "keywords": [],
   "author": "",
@@ -16,6 +17,7 @@
     "express": "^5.3.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "nodemon": "^3.1.14"
   }
 }

@@ -1,12 +1,10 @@
-#!/usr/bin/env bash
 set -euo pipefail
 
 cd "$(dirname "$0")"
 
-# Load your configuration. Use shell-compatible NAME=value lines.
 source .env
 
-# Read a secret using its full version path.
+# get secrets from version paths
 get_secret() {
     local reference="$1"
 
@@ -23,13 +21,14 @@ get_secret() {
         --secret="$secret"
 }
 
-# Retrieve actual values before starting the containers.
+# get values before starting containers
 CLERK_PUBLISHABLE_KEY="$(get_secret "$CLERK_PUBLISHABLE_KEY_VERSION")"
 CLERK_SECRET_KEY="$(get_secret "$CLERK_SECRET_KEY_VERSION")"
 
 export CLERK_PUBLISHABLE_KEY
 export CLERK_SECRET_KEY
 
+# allow interaction with the docker compose function with the secrets
 if [ "$#" -eq 0 ]; then
     docker compose up --build -d
 else

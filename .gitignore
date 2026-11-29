@@ -9,3 +9,9 @@ deploy*
 /frontend/.gcloudignore
 cloudrun.env.yaml
 update-deployment.sh
+
+coverage/
+playwright-report/
+test-results/
+playwright/.auth/
+.DS_Store

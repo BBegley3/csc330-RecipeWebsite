@@ -1,6 +1,5 @@
 ## For Initial Startup
-
-- Create a file called ".env" in the same directory as "compose.yml"
+Create a file called ".env" in the same directory as "compose.yml"
 
 ## Paste the following into the .env:
 POSTGRES_PASSWORD=replace_me
@@ -17,10 +16,55 @@ https://www.docker.com/products/docker-desktop/
 gcloud auth login
 
 ## Make Sure Docker is running
-## Open a Terminal in the same directory as "compose.yml"
-## Run the local.sh script
-## This Script Gets Secrets from Google's Secret Manager before Composing Docker Containers
+## Run the local.sh script from terminal in same directory as compose.yml
 bash local.sh
+
+This Script Gets Secrets from Google's Secret Manager before Composing Docker Containers.
+
+## To shut down use the following command
+bash local.sh down
+
+## To Update Database with New Seed Data
+## This removes all previous data and starts the database fresh from Seed.sql data
+bash local.sh down -v
+bash local.sh
+
+## For troubleshooting and checking on containers
+docker ps
+bash local.sh logs -f frontend backend db nginx
+
+## Running Test Suites
+
+### Before Running any Test Suites(From Project Root)
+npm --prefix backend ci
+npm --prefix frontend ci
+
+cd frontend
+npx playwright install chromium
+cd ..
+
+### Run Unit+Integration+EndToEnd
+bash test.sh
+
+This script starts up test database and runs the website locally, runs all test suites, and shuts down the test database container and local website containers.
+
+### Unit
+npm --prefix backend run test:unit
+
+### Integration
+docker compose -f compose.test.yml up -d --wait
+npm --prefix backend run test:integration
+docker compose -f compose.test.yml down
+
+### Unit+Integration
+docker compose -f compose.test.yml up -d --wait
+npm --prefix backend run test
+docker compose -f compose.test.yml down
+
+### End to End
+bash local.sh up --build -d --wait
+npm --prefix frontend run test:e2e
+bash local.sh down
 
 ## Navigate to one of the following URLs to test
 http://localhost:8080/ — plain-text public recipe list and Clerk login
@@ -125,15 +169,3 @@ http://localhost:8080/api/users/me
 http://localhost:8080/api/recipes/:id
 
 http://localhost:8080/api/saved-recipes/:recipeId
-
-
-## To shut down use the following command
-bash local.sh down
-
-## To Update Database with New Seed Data
-bash local.sh down -v
-bash local.sh
-
-## For troubleshooting and checking on containers:
-docker ps
-bash local.sh logs -f frontend backend db nginx
