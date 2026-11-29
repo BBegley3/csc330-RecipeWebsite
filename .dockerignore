@@ -2,4 +2,11 @@ node_modules
 .git
 .env
 .env.*
-npm-debug.log
+npm-debug.log*
+deploy*
+
+coverage/
+playwright-report/
+test-results/
+playwright/.auth/
+.DS_Store
