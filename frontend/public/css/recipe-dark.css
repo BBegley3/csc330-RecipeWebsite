@@ -1,7 +1,7 @@
 
 /* Professional dark recipe layout */
 .dark-recipe-page {
-    background-color: #121715;
+    background-color: #121316;
     color: #f5f5f5;
 }
 
@@ -140,10 +140,33 @@ body.dark-recipe-page {
 
 /* Back button */
 .dark-recipe-page .back-button {
+    display: inline-block;
     background-color: #B85B6A;
     color: white;
+    padding: 10px 18px;
+    border-radius: 8px;
+    text-decoration: none;
 }
 
 .dark-recipe-page .back-button:hover {
     background-color: #984656;
+}
+
+/* Apply the static recipe design to the shared dynamic recipe page. */
+.dark-recipe-page #recipe > h1 {
+    color: #FFFFFF;
+}
+
+.dark-recipe-page #recipe > .recipe-photo {
+    max-width: 620px;
+    margin: 20px auto;
+}
+
+.dark-recipe-page #recipe {
+    overflow-wrap: anywhere;
+}
+
+.dark-recipe-page #status.error,
+.dark-recipe-page #auth-status.error {
+    color: #FFB4B4;
 }

@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="<%= typeof bodyClass === 'undefined' ? '' : bodyClass %>">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><%= title %></title>
   <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
-  <header>
+<body class="<%= typeof bodyClass === 'undefined' ? '' : bodyClass %>">
+  <header class="recipe-header">
 
-<a href="/" class="home-nav-btn">
+<a href="/" class="home-nav-btn" aria-label="Home">
     <svg
         xmlns="http://www.w3.org/2000/svg"
         width="18"

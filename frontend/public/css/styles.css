@@ -252,14 +252,9 @@ header h2 {
     padding: 12px 20px;
 }
 
-/* Temporary test */
-.sample-recipe-details {
-    border: 5px solid red !important;
-}
-
 
 /* Burgundy Home Navigation Button */
-header nav .home-nav-btn {
+header .home-nav-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -278,21 +273,21 @@ header nav .home-nav-btn {
 }
 
 /* Home icon */
-header nav .home-nav-btn svg {
+header .home-nav-btn svg {
     width: 18px;
     height: 18px;
     flex-shrink: 0;
 }
 
 /* Hover effect */
-header nav .home-nav-btn:hover {
+header .home-nav-btn:hover {
     background-color: #984656;
     color: #FFFFFF;
     transform: translateY(-2px);
 }
 
 /* Keyboard accessibility */
-header nav .home-nav-btn:focus-visible {
+header .home-nav-btn:focus-visible {
     outline: 3px solid #E7A4AF;
     outline-offset: 3px;
 }

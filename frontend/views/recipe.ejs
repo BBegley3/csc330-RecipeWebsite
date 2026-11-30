@@ -1,7 +1,19 @@
-<%- include('partials/header') %>
-<main>
-  <p id="status" role="status" aria-live="polite">Loading recipe…</p>
+<%- include('partials/header', { bodyClass: 'dark-recipe-page' }) %>
+
+<link rel="stylesheet" href="/css/recipe-dark.css">
+
+<main class="recipe-page">
+  <p id="status" role="status" aria-live="polite">
+    Loading recipe…
+  </p>
+
   <article id="recipe" data-id="<%= recipeId %>"></article>
+
+  <p>
+    <a href="/recipes" class="back-button">Back to recipes</a>
+  </p>
 </main>
+
 <script type="module" src="/js/recipe.js"></script>
+
 <%- include('partials/footer') %>
