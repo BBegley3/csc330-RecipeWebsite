@@ -99,6 +99,18 @@ main h1 {
 }
 
 /* Other form buttons */
+.recipe-action-button {
+    background: #b85b6a;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    margin: 4px;
+}
+
+.recipe-action-button:hover {
+    background: #984656;
+}
+
 #recipe-form button {
     border-radius: 8px;
     cursor: pointer;

@@ -20,6 +20,7 @@ function button(text, onClick) {
   element.type = 'button';
   element.textContent = text;
   element.addEventListener('click', onClick);
+  element.className = 'recipe-action-button';
   return element;
 }
 

@@ -41,18 +41,55 @@ async function loadMoreRecipes() {
     const recipes = await api(`/api/my-recipes?${query}`);
     if (version !== listVersion) return;
     for (const recipe of recipes) {
-      const item = document.createElement('li');
+      const card = document.createElement('li');
+      card.className = 'recipe-card';
+
+      const recipeTitle = recipe.title?.trim() || 'Untitled recipe';
+
+      // Show an image only if it loads successfully.
+      if (recipe.img?.trim()) {
+        const image = document.createElement('img');
+        image.src = recipe.img.trim();
+        image.alt = recipeTitle;
+        image.className = 'recipe-card-image';
+        image.hidden = true;
+
+        image.addEventListener('load', () => {
+          image.hidden = false;
+        });
+
+        image.addEventListener('error', () => {
+          image.remove();
+        });
+
+        card.append(image);
+      }
+
+      const heading = document.createElement('h3');
       const link = document.createElement('a');
-      link.textContent = recipe.title?.trim() || 'Untitled recipe';
+
+      link.textContent = recipeTitle;
       link.href = `/recipes/${recipe.id}`;
 
-      const visibility = recipe.isPrivate ? ' (private draft)' : ' (public)';
-      item.append(link, visibility);
+      heading.append(link);
+
+      const saves = document.createElement('p');
+      saves.textContent = `Saves: ${recipe.save_count}`;
+
+      card.append(heading, saves);
+
+      const visibility = document.createElement('p');
+      visibility.textContent = recipe.isPrivate
+        ? 'Private draft'
+        : 'Public recipe';
+
       const editLink = document.createElement('a');
       editLink.textContent = 'Edit';
       editLink.href = `/create?id=${recipe.id}`;
-      item.append(' — ', editLink);
-      recipeList.append(item);
+      editLink.className = 'edit-recipe-link';
+
+      card.append(visibility, editLink);
+      recipeList.append(card);
     }
 
     page++;

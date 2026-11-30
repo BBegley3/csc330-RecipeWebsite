@@ -44,7 +44,7 @@ main p {
 }
 
 /* Homepage background */
-html,
+:root,
 body {
     background-color: var(--background);
     color: var(--text);
@@ -99,6 +99,10 @@ main h3 {
 }
 
 /* Recipe cards */
+.sample-recipes h2 {
+    color: #E7A4AF;
+}
+
 .sample-card,
 #recipe-list .recipe-card {
     position: relative;
@@ -232,6 +236,11 @@ main h3 {
 
 #search-button:hover {
     background-color: #984656;
+}
+
+#status.error,
+#auth-status.error {
+    color: #FF9E9E;
 }
 
 /* Mobile Layout */

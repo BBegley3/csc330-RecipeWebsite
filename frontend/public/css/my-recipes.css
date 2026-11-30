@@ -137,6 +137,11 @@
     display: none;
 }
 
+.my-recipes-page #recipe-list .edit-recipe-link {
+    position: relative;
+    z-index: 1;
+}
+
 /* Mobile */
 @media (max-width: 600px) {
     .my-recipes-header {
@@ -150,5 +155,9 @@
 
     .my-recipes-content {
         padding: 18px;
+    }
+
+    .my-recipes-page #recipe-list {
+        grid-template-columns: 1fr;
     }
 }

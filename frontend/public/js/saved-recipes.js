@@ -17,7 +17,7 @@ function resetList() {
   status.classList.remove('error');
   loadMoreButton.hidden = true;
   if (!clerk?.user) {
-    status.textContent = 'Log in to see your recipes.';
+    status.textContent = 'Log in to see your saved recipes.';
     return;
   }
   loadMoreRecipes();
@@ -42,12 +42,43 @@ async function loadMoreRecipes() {
     const recipes = await api(`/api/saved-recipes?${query}`);
     if (version !== listVersion) return;
     for (const recipe of recipes) {
-      const item = document.createElement('li');
+      const card = document.createElement('li');
+      card.className = 'recipe-card';
+
+      const recipeTitle = recipe.title?.trim() || 'Untitled recipe';
+
+      // Show an image only if it loads successfully.
+      if (recipe.img?.trim()) {
+        const image = document.createElement('img');
+        image.src = recipe.img.trim();
+        image.alt = recipeTitle;
+        image.className = 'recipe-card-image';
+        image.hidden = true;
+
+        image.addEventListener('load', () => {
+          image.hidden = false;
+        });
+
+        image.addEventListener('error', () => {
+          image.remove();
+        });
+
+        card.append(image);
+      }
+
+      const heading = document.createElement('h3');
       const link = document.createElement('a');
-      link.textContent = recipe.title?.trim() || 'Untitled recipe';
+
+      link.textContent = recipeTitle;
       link.href = `/recipes/${recipe.id}`;
-      item.append(link);
-      recipeList.append(item);
+
+      heading.append(link);
+
+      const saves = document.createElement('p');
+      saves.textContent = `Saves: ${recipe.save_count}`;
+
+      card.append(heading, saves);
+      recipeList.append(card);
     }
 
     page++;
