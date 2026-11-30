@@ -9,6 +9,25 @@ let loading = false;
 let listVersion = 0;
 
 function resetList() {
+  const query = new URLSearchParams(location.search);
+  const search = query.get('search') || '';
+
+  document.querySelector('#search-input').value = search;
+
+  let heading = 'Popular Recipes';
+
+  if (search.trim()) {
+    heading = 'Search Results';
+  } else if (query.has('tags')) {
+    heading = 'Filtered Recipes';
+  } else if (
+    query.get('sort_by') === 'createdAt' ||
+    query.get('order') === 'ASC'
+  ) {
+    heading = 'Recipes';
+  }
+
+  document.querySelector('#heading').textContent = heading;
   listVersion++;
   page = 1;
   loading = false;
@@ -38,26 +57,43 @@ async function loadMoreRecipes() {
     if (version !== listVersion) return;
     
 for (const recipe of recipes) {
+  const card = document.createElement('li');
+  card.className = 'recipe-card';
 
-  // Create recipe card
-  const li = document.createElement('li');
-  li.className = 'recipe-card';
+  const recipeTitle = recipe.title?.trim() || 'Untitled recipe';
 
-  // Recipe title
-  const title = document.createElement('h3');
-  title.textContent = recipe.title?.trim() || 'Untitled Recipe';
+  // Show an image only if it loads successfully.
+  if (recipe.img?.trim()) {
+    const image = document.createElement('img');
+    image.src = recipe.img.trim();
+    image.alt = recipeTitle;
+    image.className = 'recipe-card-image';
+    image.hidden = true;
 
-  // View Recipe link
+    image.addEventListener('load', () => {
+      image.hidden = false;
+    });
+
+    image.addEventListener('error', () => {
+      image.remove();
+    });
+
+    card.append(image);
+  }
+
+  const heading = document.createElement('h3');
   const link = document.createElement('a');
-  link.textContent = 'View Recipe';
+
+  link.textContent = recipeTitle;
   link.href = `/recipes/${recipe.id}`;
-  link.className = 'view-recipe-btn';
 
-  // Add content to card
-  li.append(title, link);
+  heading.append(link);
 
-  // Add card to homepage
-  recipeList.append(li);
+  const saves = document.createElement('p');
+  saves.textContent = `Saves: ${recipe.save_count}`;
+
+  card.append(heading, saves);
+  recipeList.append(card);
 }
 
 
