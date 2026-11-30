@@ -1,9 +1,68 @@
+
 <%- include('partials/header') %>
+
+<link rel="stylesheet" href="/css/home.css">
+
+
 <main>
-  <h1 id="heading"><%= title %></h1>
+
+    <!-- Welcome Section -->
+    <section class="welcome-section">
+        <h1>Welcome to RecipeHub!</h1>
+
+        <p>
+            Discover delicious recipes, explore new meals,
+            and share your favorite dishes!
+        </p>
+
+        <p>
+            Find easy and affordable recipes
+            for any occasion.
+        </p>
+    </section>
+
+    <!-- Recipe Heading -->
+
+<!-- Search Recipes -->
+<section class="search-section">
+
+    <h2>Find Your Next Favorite Recipe</h2>
+
+    <p>
+        Search for delicious recipes by name.
+    </p>
+
+    <form id="search-form" action="/recipes" method="GET">
+
+        <input
+            type="search"
+            id="search-input"
+            name="search"
+            placeholder="Search recipes... e.g. tacos, pasta"
+            aria-label="Search recipes"
+        >
+
+        <button type="submit" id="search-button">
+            Search Recipes
+        </button>
+
+    </form>
+
+</section>
+
+
+<section class="sample-recipes" aria-labelledby="heading">
+  <h2 id="heading">Popular Recipes</h2>
   <p id="status" role="status" aria-live="polite"></p>
+
   <ul id="recipe-list"></ul>
-  <button id="load-more" type="button" hidden>Load more</button>
+
+  <button id="load-more" type="button" hidden>
+    Load more
+  </button>
+</section>
 </main>
+
 <script type="module" src="/js/index.js"></script>
+
 <%- include('partials/footer') %>

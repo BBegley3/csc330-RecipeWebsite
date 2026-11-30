@@ -9,6 +9,25 @@ let loading = false;
 let listVersion = 0;
 
 function resetList() {
+  const query = new URLSearchParams(location.search);
+  const search = query.get('search') || '';
+
+  document.querySelector('#search-input').value = search;
+
+  let heading = 'Popular Recipes';
+
+  if (search.trim()) {
+    heading = 'Search Results';
+  } else if (query.has('tags')) {
+    heading = 'Filtered Recipes';
+  } else if (
+    query.get('sort_by') === 'createdAt' ||
+    query.get('order') === 'ASC'
+  ) {
+    heading = 'Recipes';
+  }
+
+  document.querySelector('#heading').textContent = heading;
   listVersion++;
   page = 1;
   loading = false;
@@ -36,15 +55,47 @@ async function loadMoreRecipes() {
   try {
     const recipes = await api(`/api/recipes?${query}`);
     if (version !== listVersion) return;
-    for (const recipe of recipes) {
-      const li = document.createElement('li');
-      const title = recipe.title?.trim() || 'Untitled recipe';
-      const link = document.createElement('a');
-      link.textContent = title;
-      link.href = `/recipes/${recipe.id}`;
-      li.append(link);
-      recipeList.append(li);
-    }
+    
+for (const recipe of recipes) {
+  const card = document.createElement('li');
+  card.className = 'recipe-card';
+
+  const recipeTitle = recipe.title?.trim() || 'Untitled recipe';
+
+  // Show an image only if it loads successfully.
+  if (recipe.img?.trim()) {
+    const image = document.createElement('img');
+    image.src = recipe.img.trim();
+    image.alt = recipeTitle;
+    image.className = 'recipe-card-image';
+    image.hidden = true;
+
+    image.addEventListener('load', () => {
+      image.hidden = false;
+    });
+
+    image.addEventListener('error', () => {
+      image.remove();
+    });
+
+    card.append(image);
+  }
+
+  const heading = document.createElement('h3');
+  const link = document.createElement('a');
+
+  link.textContent = recipeTitle;
+  link.href = `/recipes/${recipe.id}`;
+
+  heading.append(link);
+
+  const saves = document.createElement('p');
+  saves.textContent = `Saves: ${recipe.save_count}`;
+
+  card.append(heading, saves);
+  recipeList.append(card);
+}
+
 
     page++;
     loadMoreButton.hidden = recipes.length < perpage;

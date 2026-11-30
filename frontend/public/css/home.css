@@ -1,0 +1,246 @@
+
+/* RecipeHub Homepage - Dark Theme */
+
+:root {
+    background-color: #121715;
+    color: #f5f5f5;
+}
+
+/* Homepage background */
+body {
+    background-color: #121715;
+    color: #f5f5f5;
+}
+
+/* Homepage content */
+main {
+    max-width: 1000px;
+    margin: 40px auto;
+}
+
+/* Headings */
+main h1,
+main h2,
+main h3 {
+    color: #ffffff;
+}
+
+/* Paragraphs */
+main p {
+    color: #b8c4bc;
+    line-height: 1.6;
+}
+
+/* RecipeHub Black & Burgundy Theme */
+
+:root {
+    --accent: #B85B6A;
+    --accent-hover: #984656;
+    --background: #121316;
+    --surface: #211B20;
+    --surface-light: #2B2229;
+    --text: #F5F2F3;
+    --muted: #C5B8BE;
+}
+
+/* Homepage background */
+html,
+body {
+    background-color: var(--background);
+    color: var(--text);
+}
+
+/* Header */
+body > header {
+    background-color: var(--surface);
+    border: 1px solid #3D3038;
+    border-radius: 12px;
+    color: white;
+}
+
+/* Navigation */
+body > header nav a {
+    color: #E9CDD3;
+    text-decoration: none;
+}
+
+body > header nav a:hover {
+    color: white;
+}
+
+/* Welcome section */
+.welcome-section {
+    background: linear-gradient(
+        135deg,
+        #35212B,
+        #211B20
+    );
+    border: 1px solid #503440;
+    border-radius: 18px;
+    padding: 50px 25px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.welcome-section h1 {
+    color: #FFFFFF;
+    font-size: 36px;
+}
+
+.welcome-section p {
+    color: #D8C8CE;
+}
+
+/* Recipe headings */
+main h1,
+main h2,
+main h3 {
+    color: #F5F2F3;
+}
+
+/* Recipe cards */
+.sample-card,
+#recipe-list .recipe-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid #3D3038;
+    border-radius: 14px;
+    color: var(--text);
+    overflow: hidden;
+}
+
+.sample-card h3,
+#recipe-list .recipe-card h3 {
+    color: #FFFFFF;
+}
+
+.sample-card p {
+    color: var(--muted);
+}
+
+.recipe-card-image {
+    display: block;
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+#recipe-list .recipe-card h3 a {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+#recipe-list .recipe-card h3 a:hover {
+    text-decoration: underline;
+}
+
+/* Extend the recipe link across the image, text, and card padding. */
+#recipe-list .recipe-card h3 a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+}
+
+#recipe-list .recipe-card h3 a:focus-visible::after {
+    outline: 2px solid #e7a4af;
+    outline-offset: -4px;
+}
+
+/* Burgundy buttons */
+.view-recipe-btn,
+.back-button {
+    background-color: var(--accent);
+    color: #FFFFFF;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.view-recipe-btn:hover,
+.back-button:hover {
+    background-color: var(--accent-hover);
+}
+
+/* Load More button */
+#load-more {
+    background: var(--accent);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+}
+
+#load-more:hover {
+    background: var(--accent-hover);
+}
+
+/* Search Recipes Section */
+.search-section {
+    background-color: #211B20;
+    padding: 30px;
+    border: 1px solid #45313B;
+    border-radius: 16px;
+    margin: 30px 0;
+    text-align: center;
+}
+
+.search-section h2 {
+    color: white;
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.search-section p {
+    color: #C8BCC2;
+    margin-bottom: 20px;
+}
+
+/* Search Form */
+#search-form {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+/* Search Input */
+#search-input {
+    flex: 1;
+    max-width: 550px;
+    background-color: #30252C;
+    color: white;
+    padding: 14px;
+    border: 1px solid #58414C;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+#search-input:focus {
+    outline: 2px solid #B85B6A;
+}
+
+/* Search Button */
+#search-button {
+    background-color: #B85B6A;
+    color: white;
+    border: none;
+    padding: 14px 22px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#search-button:hover {
+    background-color: #984656;
+}
+
+/* Mobile Layout */
+@media (max-width: 600px) {
+    #search-form {
+        flex-direction: column;
+    }
+
+    #search-input {
+        max-width: 100%;
+    }
+}

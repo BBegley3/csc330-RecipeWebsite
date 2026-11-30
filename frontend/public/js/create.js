@@ -31,7 +31,7 @@ function field(parent, title, name, value = '', type = 'text') {
     input = document.createElement('textarea');
   } else {
     input = document.createElement('input');
-    // Text inputs allow both full URLs and /public/... image paths.
+    // Text inputs allow both full URLs and /images/... image paths.
     input.type = 'text';
     if (type === 'url') input.inputMode = 'url';
   }

@@ -1,5 +1,16 @@
-:root { font-family: system-ui, sans-serif; color: #222; background: white; }
-body { margin: 0 auto; max-width: 1000px; padding: 20px; }
+/* Website colors and fonts */
+:root {
+    font-family: Arial, sans-serif;
+    color: #333;
+    background-color: #f5f7f5;
+}
+
+/* Main website layout */
+body {
+    margin: 0 auto;
+    max-width: 1100px;
+    padding: 20px;
+}
 header, nav, .row, .ingredient, .step { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 header { border-bottom: 1px solid #bbb; padding-bottom: 16px; }
 nav { margin-left: auto; }
@@ -26,4 +37,257 @@ fieldset { margin: 16px 0; padding: 16px; border: 1px solid #aaa; }
   nav { margin-left: 0; width: 100%; }
   .row, .step, .ingredient { align-items: stretch; flex-direction: column; }
   label { margin: 6px 0; }
+}
+
+/* RecipeHub header */
+header {
+    background-color: #4CAF50;
+    color: white;
+    padding: 20px;
+    border-radius: 10px;
+    border-bottom: none;
+}
+
+/* Navigation links */
+nav a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+/* Page headings */
+h1, h2 {
+    color: #2e7d32;
+}
+
+/* Header text stays white */
+header h1,
+header h2 {
+    color: white;
+}
+
+
+/* Recipe card grid */
+#recipe-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    list-style: none;
+    padding: 0;
+}
+
+/* Recipe cards */
+.recipe-card {
+    background-color: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+/* Recipe titles */
+.recipe-card h3 {
+    color: #2e7d32;
+    margin-bottom: 20px;
+}
+
+/* View Recipe button */
+.view-recipe-btn {
+    display: inline-block;
+    background-color: #4CAF50;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.view-recipe-btn:hover {
+    background-color: #388E3C;
+}
+
+/* Popular Recipes Section */
+.sample-recipes {
+    margin-top: 30px;
+    margin-bottom: 40px;
+}
+
+.sample-recipes h2 {
+    color: #2e7d32;
+    font-size: 26px;
+    margin-bottom: 20px;
+}
+
+/* Recipe Card Layout */
+.sample-recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(200px, 1fr)
+    );
+    gap: 20px;
+}
+
+/* Individual Recipe Cards */
+.sample-card {
+    background-color: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s;
+}
+
+.sample-card:hover {
+    transform: translateY(-5px);
+}
+
+/* Recipe Images */
+.sample-card img {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+}
+
+/* Recipe Titles */
+.sample-card h3 {
+    color: #2e7d32;
+    font-size: 20px;
+    margin: 15px;
+}
+
+/* Recipe Information */
+.sample-card p {
+    color: #666;
+    margin: 0 15px 20px;
+    font-size: 14px;
+}
+
+/* Spacing for recipe card buttons */
+.sample-card {
+    padding-bottom: 20px;
+}
+
+.sample-card .view-recipe-btn {
+    margin-left: 15px;
+}
+
+
+/* Sample recipe details */
+.sample-recipe-details {
+    background-color: white;
+    padding: 30px;
+    border-radius: 12px;
+}
+
+.detail-image {
+    width: 100%;
+    max-height: 350px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.sample-recipe-details li {
+    margin-bottom: 10px;
+    line-height: 1.6;
+}
+
+.sample-recipe-details .view-recipe-btn {
+    margin-top: 20px;
+}
+
+/* Beef Tacos Recipe Details Page */
+.sample-recipe-details {
+    background-color: white;
+    max-width: 650px;
+    margin: 40px auto;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+/* Smaller, centered recipe image */
+.sample-recipe-details .detail-image {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    height: 250px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin: 20px auto;
+}
+
+/* Recipe title */
+.sample-recipe-details h1 {
+    text-align: center;
+    color: #2e7d32;
+    font-size: 30px;
+}
+
+/* Section headings */
+.sample-recipe-details h2 {
+    color: #2e7d32;
+    border-bottom: 2px solid #e2eee2;
+    padding-bottom: 8px;
+    margin-top: 30px;
+}
+
+/* Ingredients and instructions */
+.sample-recipe-details ul,
+.sample-recipe-details ol {
+    text-align: left;
+    padding-left: 25px;
+}
+
+.sample-recipe-details li {
+    margin-bottom: 12px;
+    line-height: 1.6;
+}
+
+/* Back button */
+.sample-recipe-details .view-recipe-btn {
+    display: inline-block;
+    margin-top: 25px;
+    padding: 12px 20px;
+}
+
+
+/* Burgundy Home Navigation Button */
+header .home-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    background-color: #B85B6A;
+    color: #FFFFFF;
+
+    padding: 10px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 600;
+
+    transition: background-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+/* Home icon */
+header .home-nav-btn svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+}
+
+/* Hover effect */
+header .home-nav-btn:hover {
+    background-color: #984656;
+    color: #FFFFFF;
+    transform: translateY(-2px);
+}
+
+/* Keyboard accessibility */
+header .home-nav-btn:focus-visible {
+    outline: 3px solid #E7A4AF;
+    outline-offset: 3px;
 }

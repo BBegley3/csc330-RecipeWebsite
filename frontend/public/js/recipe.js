@@ -12,9 +12,10 @@ function addText(parent, tag, text) {
   return element;
 }
 
-function addImage(parent, source, description) {
+function addImage(parent, source, description, className = '') {
   if (!source || !source.trim()) return;
   const image = document.createElement('img');
+  image.className = className;
   image.alt = description;
   image.hidden = true;
   image.addEventListener('load', () => {
@@ -29,6 +30,7 @@ function addImage(parent, source, description) {
 
 function addIngredients(parent, ingredients) {
   const list = document.createElement('ul');
+  list.className = 'ingredient-list';
   for (const item of ingredients) {
     const text = [item.amount, item.metric, item.ingredient].filter(Boolean).join(' ');
     addText(list, 'li', text || 'Ingredient not added yet.');
@@ -56,23 +58,31 @@ async function loadRecipe() {
     const title = recipe.title?.trim() || 'Untitled recipe';
     document.title = title;
     addText(recipePage, 'h1', title);
-    addImage(recipePage, recipe.img, title);
-    addText(recipePage, 'p', recipe.descript || 'No description yet.');
+    addImage(recipePage, recipe.img, title, 'recipe-photo');
+    addText(recipePage, 'p', recipe.descript || 'No description yet.').className = 'recipe-description';
     addText(recipePage, 'p', recipe.isPrivate ? 'Private draft' : 'Public recipe');
     if (recipe.tags.length > 0) {
       addText(recipePage, 'p', 'Tags: ' + recipe.tags.map(tag => tag.tag).join(', '));
     }
     addText(recipePage, 'p', 'Saves: ' + recipe.save_count);
 
-    addText(recipePage, 'h2', 'All Ingredients');
+    const content = document.createElement('div');
+    content.className = 'recipe-content-grid';
+
+    const ingredientsBox = document.createElement('section');
+    ingredientsBox.className = 'ingredients-box';
+    addText(ingredientsBox, 'h2', 'All Ingredients');
     const allIngredients = [];
     for (const section of recipe.sections) {
       for (const ingredient of section.ingredients) {
         allIngredients.push(ingredient);
       }
     }
-    addIngredients(recipePage, allIngredients);
-    if (allIngredients.length === 0) addText(recipePage, 'p', 'No ingredients yet.');
+    addIngredients(ingredientsBox, allIngredients);
+    if (allIngredients.length === 0) addText(ingredientsBox, 'p', 'No ingredients yet.');
+
+    const instructionsBox = document.createElement('div');
+    instructionsBox.className = 'instructions-box';
 
     for (const section of recipe.sections) {
       const sectionElement = document.createElement('section');
@@ -90,6 +100,7 @@ async function loadRecipe() {
 
       addText(sectionElement, 'h3', 'Steps');
       const steps = document.createElement('ol');
+      steps.className = 'cooking-steps';
       for (const step of section.steps) {
         const item = document.createElement('li');
         addText(item, 'p', step.instruction || 'Instruction not added yet.');
@@ -98,8 +109,11 @@ async function loadRecipe() {
       }
       sectionElement.append(steps);
       if (section.steps.length === 0) addText(sectionElement, 'p', 'No steps yet.');
-      recipePage.append(sectionElement);
+      instructionsBox.append(sectionElement);
     }
+
+    content.append(ingredientsBox, instructionsBox);
+    recipePage.append(content);
 
     addText(recipePage, 'h2', 'Credits / Acknowledgements');
     addText(recipePage, 'p', recipe.credits || 'No credits added.');
