@@ -1,11 +1,42 @@
+
 <%- include('partials/header') %>
-<main>
-  <h1>My Recipes</h1>
-  <p>Your private drafts and published recipes. Select a title to view it, or Edit to make changes.</p>
-  <p><a href="/create">Create a recipe</a></p>
-  <p id="status" role="status" aria-live="polite">Log in to see your recipes.</p>
-  <ul id="recipe-list"></ul>
-  <button id="load-more" type="button" hidden>Load more</button>
+
+<link rel="stylesheet" href="/css/my-recipes.css">
+
+<main class="my-recipes-page">
+
+  <section class="my-recipes-header">
+    <div>
+      <h1>My Recipes</h1>
+      <p>
+        Manage your favorite creations, edit your
+        recipes, and continue working on drafts.
+      </p>
+    </div>
+
+    <a href="/create" class="create-recipe-btn">
+      + Create Recipe
+    </a>
+  </section>
+
+  <section class="my-recipes-content">
+
+    <h2>Your Recipe Collection</h2>
+
+    <p id="status" role="status" aria-live="polite">
+      Log in to see your recipes.
+    </p>
+
+    <ul id="recipe-list"></ul>
+
+    <button id="load-more" type="button" hidden>
+      Load More Recipes
+    </button>
+
+  </section>
+
 </main>
+
 <script type="module" src="/js/my-recipes.js"></script>
+
 <%- include('partials/footer') %>
