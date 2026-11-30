@@ -121,25 +121,6 @@ BODY:
   ]
 }
 
-## To Update Database with New Seed Data
-docker compose down -v
-docker compose up --build -d
-
-How to Run
-
-Clone or download the repository.
-
-Create a .env file with the required database and Clerk credentials.
-
-Open a terminal in the project folder.
-
-Run:
-
-docker compose up -d --build
-
-Open your browser and visit:
-
-http://localhost:8080
 http://localhost:8080/api/saved-recipes
 BODY:
 {
