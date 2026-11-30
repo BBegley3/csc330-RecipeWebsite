@@ -1,10 +1,42 @@
+
 <%- include('partials/header') %>
-<main>
-  <h1>Saved Recipes</h1>
-  <p>Public recipes you have saved.</p>
-  <p id="status" role="status" aria-live="polite">Log in to see your saved recipes.</p>
-  <ul id="recipe-list"></ul>
-  <button id="load-more" type="button" hidden>Load more</button>
+
+<link rel="stylesheet" href="/css/saved-recipes.css">
+
+<main class="saved-recipes-page">
+
+  <section class="saved-recipes-header">
+    <div>
+      <h1>Saved Recipes</h1>
+      <p>
+        Your favorite recipes, all in one place.
+        Find something delicious to make again!
+      </p>
+    </div>
+
+    <a href="/recipes" class="browse-recipes-btn">
+      Browse Recipes
+    </a>
+  </section>
+
+  <section class="saved-recipes-content">
+
+    <h2>Your Saved Collection</h2>
+
+    <p id="status" role="status" aria-live="polite">
+      Log in to see your saved recipes.
+    </p>
+
+    <ul id="recipe-list"></ul>
+
+    <button id="load-more" type="button" hidden>
+      Load More Recipes
+    </button>
+
+  </section>
+
 </main>
+
 <script type="module" src="/js/saved-recipes.js"></script>
+
 <%- include('partials/footer') %>
