@@ -1,4 +1,5 @@
 import { api, initializeAuth } from './auth.js';
+import { createSaveButton } from './save-button.js';
 
 const recipePage = document.querySelector('#recipe');
 const status = document.querySelector('#status');
@@ -64,7 +65,10 @@ async function loadRecipe() {
     if (recipe.tags.length > 0) {
       addText(recipePage, 'p', 'Tags: ' + recipe.tags.map(tag => tag.tag).join(', '));
     }
-    addText(recipePage, 'p', 'Saves: ' + recipe.save_count);
+    const saves = addText(recipePage, 'p', 'Saves: ' + recipe.save_count);
+    recipePage.append(createSaveButton(recipe, status, () => {
+      saves.textContent = 'Saves: ' + recipe.save_count;
+    }));
 
     const content = document.createElement('div');
     content.className = 'recipe-content-grid';
@@ -117,6 +121,32 @@ async function loadRecipe() {
 
     addText(recipePage, 'h2', 'Credits / Acknowledgements');
     addText(recipePage, 'p', recipe.credits || 'No credits added.');
+
+    if (recipe.canDelete) {
+      const deleteButton = addText(recipePage, 'button', 'Delete recipe');
+      deleteButton.type = 'button';
+      deleteButton.className = 'delete-recipe-button';
+
+      deleteButton.addEventListener('click', async () => {
+        if (!window.confirm('Delete this recipe permanently? It will also be removed from saved recipes.')) return;
+
+        deleteButton.disabled = true;
+        status.classList.remove('error');
+        status.textContent = 'Deleting recipe…';
+
+        try {
+          await api(`/api/recipes/${id}`, { method: 'DELETE' });
+          if (currentRequest !== requestNumber) return;
+          window.location.href = '/recipes';
+        } catch (error) {
+          if (currentRequest !== requestNumber) return;
+          status.textContent = error.message;
+          status.classList.add('error');
+          deleteButton.disabled = false;
+        }
+      });
+    }
+
     status.textContent = '';
   } catch (error) {
     if (currentRequest !== requestNumber) return;

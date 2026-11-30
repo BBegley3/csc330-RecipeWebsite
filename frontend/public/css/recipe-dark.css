@@ -152,6 +152,23 @@ body.dark-recipe-page {
     background-color: #984656;
 }
 
+.delete-recipe-button {
+    background-color: #9e3545;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    margin-top: 16px;
+}
+
+.delete-recipe-button:hover {
+    background-color: #7d2937;
+}
+
+.delete-recipe-button:disabled {
+    opacity: 0.6;
+}
+
 /* Apply the static recipe design to the shared dynamic recipe page. */
 .dark-recipe-page #recipe > h1 {
     color: #FFFFFF;

@@ -1,4 +1,5 @@
 import { api, initializeAuth } from './auth.js';
+import { createSaveButton } from './save-button.js';
 
 const recipeList = document.querySelector('#recipe-list');
 const status = document.querySelector('#status');
@@ -93,6 +94,9 @@ for (const recipe of recipes) {
   saves.textContent = `Saves: ${recipe.save_count}`;
 
   card.append(heading, saves);
+  card.append(createSaveButton(recipe, status, () => {
+    saves.textContent = `Saves: ${recipe.save_count}`;
+  }));
   recipeList.append(card);
 }
 

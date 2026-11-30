@@ -105,6 +105,7 @@ describe('Recipe routes (INTEGRATION)', () => {
     expect(response.body).toMatchObject({
       title: '',
       isPrivate: true,
+      canDelete: true,
       sections
     });
   });
@@ -160,6 +161,7 @@ describe('Recipe routes (INTEGRATION)', () => {
 
     expect(updated.body.id).toBe(recipe.id);
     expect(publicRecipe.body.isPrivate).toBe(false);
+    expect(publicRecipe.body.canDelete).toBe(false);
   });
 
   test('prevents another user from editing a recipe', async () => {
@@ -178,7 +180,13 @@ describe('Recipe routes (INTEGRATION)', () => {
   });
 
   test('prevents other regular user from deleting a recipe', async () => {
-    const recipe = await createRecipe();
+    const recipe = await createRecipe('owner', { isPrivate: false });
+
+    const visibleRecipe = await request(app)
+      .get(`/api/recipes/${recipe.id}`)
+      .set('x-test-user', 'other-user')
+      .expect(200);
+    expect(visibleRecipe.body.canDelete).toBe(false);
 
     const response = await request(app)
       .delete(`/api/recipes/${recipe.id}`)
@@ -206,6 +214,17 @@ describe('Recipe routes (INTEGRATION)', () => {
       .expect(404);
   });
 
+  test('rejects recipe deletion when signed out', async () => {
+    // Arrange
+    const recipe = await createRecipe('owner', { isPrivate: false });
+
+    // Act
+    const response = await request(app).delete(`/api/recipes/${recipe.id}`);
+
+    // Assert
+    expect(response.status).toBe(401);
+  });
+
   test('allows admin to delete other user recipes', async () => {
     const recipe = await createRecipe();
 
@@ -220,6 +239,13 @@ describe('Recipe routes (INTEGRATION)', () => {
       "UPDATE public.users SET userType = 'Admin' WHERE clerk_id = $1",
       ['admin']
     );
+
+    // Admins can open a private recipe page and see its delete option.
+    const adminRecipe = await request(app)
+      .get(`/api/recipes/${recipe.id}`)
+      .set('x-test-user', 'admin')
+      .expect(200);
+    expect(adminRecipe.body).toMatchObject({ isPrivate: true, canDelete: true });
 
     await request(app)
       .delete(`/api/recipes/${recipe.id}`)
@@ -282,6 +308,101 @@ describe('Recipe routes (INTEGRATION)', () => {
     await request(app)
       .get(`/api/recipes/${recipe.id}`)
       .expect(200);
+  });
+
+  test('reports saved status for the current user on every recipe page', async () => {
+    const recipe = await createRecipe('owner', { isPrivate: false });
+
+    await request(app)
+      .post('/api/saved-recipes')
+      .set('x-test-user', 'reader')
+      .send({ recipe_id: recipe.id })
+      .expect(201);
+
+    const visitorFeed = await request(app).get('/api/recipes').expect(200);
+    expect(visitorFeed.body[0]).toMatchObject({ isSaved: false, save_count: 1 });
+
+    const readerFeed = await request(app)
+      .get('/api/recipes')
+      .set('x-test-user', 'reader')
+      .expect(200);
+    expect(readerFeed.body[0].isSaved).toBe(true);
+
+    const readerRecipe = await request(app)
+      .get(`/api/recipes/${recipe.id}`)
+      .set('x-test-user', 'reader')
+      .expect(200);
+    expect(readerRecipe.body.isSaved).toBe(true);
+
+    const saved = await request(app)
+      .get('/api/saved-recipes')
+      .set('x-test-user', 'reader')
+      .expect(200);
+    expect(saved.body[0].isSaved).toBe(true);
+
+    const ownRecipes = await request(app)
+      .get('/api/my-recipes')
+      .set('x-test-user', 'owner')
+      .expect(200);
+    expect(ownRecipes.body[0].isSaved).toBe(false);
+
+    await request(app)
+      .delete(`/api/saved-recipes/${recipe.id}`)
+      .set('x-test-user', 'reader')
+      .expect(204);
+
+    const unsaved = await request(app)
+      .get(`/api/recipes/${recipe.id}`)
+      .set('x-test-user', 'reader')
+      .expect(200);
+    expect(unsaved.body).toMatchObject({ isSaved: false, save_count: 0 });
+  });
+
+  test('only the owner can save and list a private recipe', async () => {
+    const recipe = await createRecipe();
+
+    await request(app)
+      .post('/api/saved-recipes')
+      .set('x-test-user', 'other-user')
+      .send({ recipe_id: recipe.id })
+      .expect(404);
+
+    await request(app)
+      .post('/api/saved-recipes')
+      .set('x-test-user', 'owner')
+      .send({ recipe_id: recipe.id })
+      .expect(201);
+
+    const saved = await request(app)
+      .get('/api/saved-recipes')
+      .set('x-test-user', 'owner')
+      .expect(200);
+    expect(saved.body).toHaveLength(1);
+    expect(saved.body[0]).toMatchObject({ id: recipe.id, isSaved: true, isPrivate: true });
+
+    const ownRecipes = await request(app)
+      .get('/api/my-recipes')
+      .set('x-test-user', 'owner')
+      .expect(200);
+    expect(ownRecipes.body[0].isSaved).toBe(true);
+
+    const othersSaved = await request(app)
+      .get('/api/saved-recipes')
+      .set('x-test-user', 'other-user')
+      .expect(200);
+    expect(othersSaved.body).toEqual([]);
+
+    const publicFeed = await request(app).get('/api/recipes').expect(200);
+    expect(publicFeed.body).toEqual([]);
+  });
+
+  test('rejects saving a recipe when signed out', async () => {
+    const recipe = await createRecipe('owner', { isPrivate: false });
+
+    await request(app)
+      .post('/api/saved-recipes')
+      .send({ recipe_id: recipe.id })
+      .expect(401);
   });
 
   test('paginates recipes without repeating the first page', async () => {

@@ -291,3 +291,46 @@ header .home-nav-btn:focus-visible {
     outline: 3px solid #E7A4AF;
     outline-offset: 3px;
 }
+
+/* Save stars on recipe cards and the individual recipe page. */
+.recipe-card,
+#recipe {
+    position: relative;
+}
+
+.recipe-card h3,
+#recipe > h1 {
+    padding-right: 48px;
+}
+
+.save-recipe-button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    /* Keep the star above the link that covers the whole card. */
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #58414c;
+    border-radius: 8px;
+    background: #211b20;
+    color: #ffd166;
+    font-size: 30px;
+    line-height: 1;
+}
+
+.save-recipe-button:hover {
+    background: #35212b;
+}
+
+.save-recipe-button:focus-visible {
+    outline: 2px solid #ffd166;
+    outline-offset: 2px;
+}
+
+.save-recipe-button:disabled {
+    opacity: 0.6;
+}

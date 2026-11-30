@@ -1,4 +1,5 @@
 import { api, clerk, initializeAuth } from './auth.js';
+import { createSaveButton } from './save-button.js';
 
 const recipeList = document.querySelector('#recipe-list');
 const status = document.querySelector('#status');
@@ -89,6 +90,9 @@ async function loadMoreRecipes() {
       editLink.className = 'edit-recipe-link';
 
       card.append(visibility, editLink);
+      card.append(createSaveButton(recipe, status, () => {
+        saves.textContent = `Saves: ${recipe.save_count}`;
+      }));
       recipeList.append(card);
     }
 

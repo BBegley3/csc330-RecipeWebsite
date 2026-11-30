@@ -36,6 +36,7 @@ function handleDatabaseError(err, res, next) {
 
 // Reused by the recipe feed and saved-recipes list.
 // Separate subqueries prevent tags and save counts from multiplying.
+// The first query parameter is the current user's database ID, or null.
 const recipeSummary = `
   SELECT
     r.id,
@@ -44,6 +45,11 @@ const recipeSummary = `
     r.descript,
     r.credits,
     r.img,
+    r.isPrivate AS "isPrivate",
+    EXISTS (
+      SELECT 1 FROM public.saved_recipes saved
+      WHERE saved.recipeId = r.id AND saved.userId = $1
+    ) AS "isSaved",
     (
       SELECT COUNT(*)::int
       FROM public.saved_recipes sr
@@ -98,7 +104,7 @@ async function loadUser(req, res, next) {
       VALUES ($1, $2, 'User')
       ON CONFLICT (clerk_id)
       DO UPDATE SET email = EXCLUDED.email
-      RETURNING id
+      RETURNING id, userType AS "userType"
     `, [clerkId,email]);
 
     req.user = result.rows[0];
@@ -195,20 +201,20 @@ app.get('/api/recipes', async (req, res, next) => {
     const result = await pool.query(`
       ${recipeSummary}
       WHERE r.isPrivate = FALSE 
-      AND ($1 = '' OR STRPOS(LOWER(r.title), LOWER($1)) > 0)
+      AND ($2 = '' OR STRPOS(LOWER(r.title), LOWER($2)) > 0)
       AND (
-        cardinality($2::text[]) = 0
+        cardinality($3::text[]) = 0
         OR EXISTS (
           SELECT 1
           FROM public.recipe_tags rt
           JOIN public.tags t ON t.id = rt.tagId
           WHERE rt.recipeId = r.id
-            AND t.tag = ANY($2::text[])
+            AND t.tag = ANY($3::text[])
         )
       )
       ORDER BY ${sortBy} ${sortOrder}, r.id ${sortOrder}
-      LIMIT $3 OFFSET $4
-    `,[search_text,searchTags,perpage,offset]);
+      LIMIT $4 OFFSET $5
+    `,[req.user?.id ?? null,search_text,searchTags,perpage,offset]);
 
     res.json(result.rows);
   } catch (err) {
@@ -224,6 +230,7 @@ app.get('/api/recipes', async (req, res, next) => {
 app.get('/api/recipes/:id', async (req, res, next) => {
   const id = Number(req.params.id);
   const userId = req.user?.id ?? null;
+  const isAdmin = req.user?.userType === 'Admin';
 
   if (!isId(id)) {
     return res.status(400).json({
@@ -241,6 +248,10 @@ app.get('/api/recipes/:id', async (req, res, next) => {
         r.credits,
         r.isPrivate AS "isPrivate",
         r.img,
+        EXISTS (
+          SELECT 1 FROM public.saved_recipes saved
+          WHERE saved.recipeId = r.id AND saved.userId = $2
+        ) AS "isSaved",
         (
           SELECT COUNT(*)::int
           FROM public.saved_recipes sr
@@ -306,8 +317,8 @@ app.get('/api/recipes/:id', async (req, res, next) => {
         ) AS sections
       FROM public.recipes r
       WHERE r.id = $1
-        AND (r.isPrivate = FALSE OR r.userId=$2)
-    `, [id,userId]);
+        AND (r.isPrivate = FALSE OR r.userId = $2 OR $3)
+    `, [id, userId, isAdmin]);
 
     if (result.rows.length === 0) {
       return res.status(404).json({
@@ -315,7 +326,9 @@ app.get('/api/recipes/:id', async (req, res, next) => {
       });
     }
 
-    res.json(result.rows[0]);
+    const recipe = result.rows[0];
+    recipe.canDelete = recipe.userId === userId || isAdmin;
+    res.json(recipe);
   } catch (err) {
     next(err);
   }
@@ -381,7 +394,7 @@ app.get('/api/saved-recipes',requireUser, async (req, res, next) => {
   try {
     const result = await pool.query(`
       ${recipeSummary}
-      WHERE r.isPrivate = FALSE
+      WHERE (r.isPrivate = FALSE OR r.userId = $1)
         AND ($2 = '' OR STRPOS(LOWER(r.title), LOWER($2)) > 0)
         AND (
           cardinality($3::text[]) = 0
@@ -467,6 +480,10 @@ app.get('/api/my-recipes', requireUser, async (req, res, next) => {
         r.descript,
         r.img,
         r.isPrivate AS "isPrivate",
+        EXISTS (
+          SELECT 1 FROM public.saved_recipes saved
+          WHERE saved.recipeId = r.id AND saved.userId = $1
+        ) AS "isSaved",
         (
           SELECT COUNT(*)::int
           FROM public.saved_recipes sr
@@ -719,7 +736,7 @@ app.post('/api/saved-recipes',requireUser, async (req, res, next) => {
       INSERT INTO public.saved_recipes (userId, recipeId, createdAt)
       SELECT $1, r.id, NOW()
       FROM public.recipes r
-      WHERE r.id = $2 AND r.isPrivate = FALSE
+      WHERE r.id = $2 AND (r.isPrivate = FALSE OR r.userId = $1)
       RETURNING
         id,
         userId AS "userId",

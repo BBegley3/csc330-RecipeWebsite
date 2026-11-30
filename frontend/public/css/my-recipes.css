@@ -112,7 +112,7 @@
 }
 
 /* Action Buttons */
-.my-recipes-page #recipe-list button,
+.my-recipes-page #recipe-list button:not(.save-recipe-button),
 .my-recipes-page #load-more {
     background: #b85b6a;
     color: white;
@@ -122,7 +122,7 @@
     cursor: pointer;
 }
 
-.my-recipes-page #recipe-list button:hover,
+.my-recipes-page #recipe-list button:not(.save-recipe-button):hover,
 .my-recipes-page #load-more:hover {
     background: #984656;
 }

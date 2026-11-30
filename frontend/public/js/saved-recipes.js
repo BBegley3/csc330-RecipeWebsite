@@ -1,4 +1,5 @@
 import { api, clerk, initializeAuth } from './auth.js';
+import { createSaveButton } from './save-button.js';
 
 const recipeList = document.querySelector('#recipe-list');
 const status = document.querySelector('#status');
@@ -78,6 +79,8 @@ async function loadMoreRecipes() {
       saves.textContent = `Saves: ${recipe.save_count}`;
 
       card.append(heading, saves);
+      // Reload after unsaving so pagination does not skip remaining recipes.
+      card.append(createSaveButton(recipe, status, resetList));
       recipeList.append(card);
     }
 
