@@ -1,0 +1,154 @@
+
+/* My Recipes - Burgundy Theme */
+
+.my-recipes-page {
+    max-width: 1150px;
+    margin: 40px auto;
+    padding: 24px;
+    color: white;
+}
+
+/* Page Header */
+.my-recipes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    margin-bottom: 35px;
+}
+
+.my-recipes-header h1 {
+    color: white;
+    font-size: 36px;
+    margin-bottom: 12px;
+}
+
+.my-recipes-header p {
+    color: #c8bcc2;
+    line-height: 1.6;
+}
+
+/* Create Recipe Button */
+.create-recipe-btn {
+    display: inline-block;
+    background: #b85b6a;
+    color: white;
+    padding: 14px 24px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.create-recipe-btn:hover {
+    background: #984656;
+    color: white;
+}
+
+/* Recipe Collection Container */
+.my-recipes-content {
+    background: #211b20;
+    padding: 30px;
+    border: 1px solid #45313b;
+    border-radius: 16px;
+}
+
+.my-recipes-content h2 {
+    color: #e7a4af;
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+/* Status Messages */
+.my-recipes-page #status {
+    color: #c8bcc2;
+    margin-bottom: 20px;
+}
+
+.my-recipes-page #status.error {
+    color: #ff9e9e;
+}
+
+/* Recipe Cards */
+.my-recipes-page #recipe-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(240px, 1fr)
+    );
+    gap: 20px;
+}
+
+.my-recipes-page #recipe-list > li {
+    background: #30252c;
+    border: 1px solid #58414c;
+    border-radius: 12px;
+    padding: 20px;
+    overflow-wrap: anywhere;
+}
+
+.my-recipes-page #recipe-list > li:hover {
+    border-color: #b85b6a;
+}
+
+/* Recipe Links */
+.my-recipes-page #recipe-list a {
+    color: #e7a4af;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.my-recipes-page #recipe-list a:hover {
+    color: white;
+}
+
+/* Images */
+.my-recipes-page #recipe-list img {
+    max-width: 100%;
+    border-radius: 8px;
+}
+
+/* Action Buttons */
+.my-recipes-page #recipe-list button,
+.my-recipes-page #load-more {
+    background: #b85b6a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 16px;
+    cursor: pointer;
+}
+
+.my-recipes-page #recipe-list button:hover,
+.my-recipes-page #load-more:hover {
+    background: #984656;
+}
+
+/* Load More */
+.my-recipes-page #load-more {
+    display: block;
+    margin: 30px auto 0;
+}
+
+.my-recipes-page #load-more[hidden] {
+    display: none;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+    .my-recipes-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .my-recipes-header h1 {
+        font-size: 28px;
+    }
+
+    .my-recipes-content {
+        padding: 18px;
+    }
+}
